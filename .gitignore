@@ -1,0 +1,23 @@
+# API keys and local environment
+.env
+*.key
+*.pem
+
+# Generated outputs and datasets
+outputs/
+dataset/
+FloodEdit-VPR-AgentV30-GitHubReady/
+FloodEdit-VPR-AgentV29-ZhEnRuleSync/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE and system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
