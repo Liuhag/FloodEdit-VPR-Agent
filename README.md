@@ -106,3 +106,124 @@ DASHSCOPE_API_KEY=your_api_key_here
 PLANNER_MODEL=qwen3-max
 VLM_MODEL=qwen3-vl-235b-a22b-instruct
 IMAGE_EDIT_MODEL=qwen-image-2.0
+
+---
+
+## Codex Skills
+
+本项目同时提供两个可复用的 Codex Skill。Skill 版本将 FloodEdit-VPR-Agent 的洪涝生成规则和质量检查流程整理为 Codex 可读取的工作流，不需要运行本项目的 Python 程序。
+
+### 包含的 Skills
+
+#### 1. streetflood-image-generation
+
+用于将普通街景图像编辑为洪涝街景图像。
+
+支持：
+
+- `light`：轻度洪涝
+- `moderate`：中度洪涝
+- `severe`：重度洪涝
+- `overcast`：阴天天气
+- `non_overcast`：保持原始天气
+
+生成过程中要求尽量保持相机视角、裁切、透视、道路几何、建筑、店招、路牌、护栏和其他 VPR 固定识别物不变。
+
+#### 2. streetflood-vpr-quality-check
+
+用于评估生成图像是否适合作为 VPR 洪涝街景数据。
+
+主要检查：
+
+- 相机视角、裁切和图像边界是否发生变化
+- 建筑、店招、文字、路牌等固定识别物是否保留
+- 洪涝水深是否符合目标等级
+- 天气和光照是否自然
+- 车辆、行人与水面的接触关系是否合理
+- 是否需要重新生成或局部修正
+
+### 目录结构
+
+```text
+skills/
+├── streetflood-image-generation/
+│   ├── SKILL.md
+│   └── references/
+└── streetflood-vpr-quality-check/
+    ├── SKILL.md
+    └── references/
+```
+
+### 安装方法
+
+首先下载或克隆本仓库：
+
+```bash
+git clone https://github.com/Liuhag/FloodEdit-VPR-Agent.git
+cd FloodEdit-VPR-Agent
+```
+
+#### Windows
+
+在 PowerShell 中执行：
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.codex\skills"
+
+Copy-Item -Recurse `
+  "skills\streetflood-image-generation" `
+  "$HOME\.codex\skills\"
+
+Copy-Item -Recurse `
+  "skills\streetflood-vpr-quality-check" `
+  "$HOME\.codex\skills\"
+```
+
+#### macOS / Linux
+
+```bash
+mkdir -p ~/.codex/skills
+
+cp -r skills/streetflood-image-generation ~/.codex/skills/
+cp -r skills/streetflood-vpr-quality-check ~/.codex/skills/
+```
+
+安装完成后重新启动 Codex。
+
+### 使用方法
+
+生成中度阴天洪涝图：
+
+```text
+使用 $streetflood-image-generation，将这张街景原图生成
+moderate overcast 洪涝版本。保持相机视角、裁切、
+道路几何和 VPR 固定识别物不变。
+```
+
+生成轻度非阴天洪涝图：
+
+```text
+使用 $streetflood-image-generation，将这张街景原图生成
+light non_overcast 洪涝版本。
+```
+
+对生成结果进行质量检查：
+
+```text
+使用 $streetflood-vpr-quality-check，对原图和生成图进行
+VPR 数据集适用性检查。目标等级为 moderate，天气版本为
+overcast。请给出评分、是否通过以及建议的修正路线。
+```
+
+依次执行生成和检查：
+
+```text
+先使用 $streetflood-image-generation 生成 severe non_overcast
+洪涝图，再使用 $streetflood-vpr-quality-check 检查生成结果。
+```
+
+### Python 版与 Skill 版的区别
+
+- Python 版需要自行配置模型服务和 `DASHSCOPE_API_KEY`。
+- Codex Skill 版使用 Codex 当前可用的图像编辑和视觉理解能力。
+- 两个版本使用相近的洪涝等级、VPR 固定物保护和质量检查规则。
