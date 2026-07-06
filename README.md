@@ -106,6 +106,7 @@ DASHSCOPE_API_KEY=your_api_key_here
 PLANNER_MODEL=qwen3-max
 VLM_MODEL=qwen3-vl-235b-a22b-instruct
 IMAGE_EDIT_MODEL=qwen-image-2.0
+```
 
 ---
 
